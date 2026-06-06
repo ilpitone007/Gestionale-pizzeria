@@ -9,6 +9,11 @@ router.post('/', async (req, res) => {
   try {
     const { nomeCliente, telefonoCliente, orarioConsegna, noteGenerali, voci, tipoRitiro, indirizzoConsegna, noteCitofono } = req.body;
 
+    // 🛡️ SECURITY: Prevent Application-Layer DoS by enforcing a maximum array length
+    if (Array.isArray(voci) && voci.length > 50) {
+      return res.status(400).json({ error: 'Troppe voci ordine inserite. Il limite massimo è 50.' });
+    }
+
     // 1. Get current max order number for today
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
@@ -46,6 +51,11 @@ router.post('/', async (req, res) => {
       let prezzoTotaleVoce = pizzaDb.prezzoBase;
       const nomePizzaSnapshot = pizzaDb.nome;
       const prezzoBaseSnapshot = pizzaDb.prezzoBase;
+
+      // 🛡️ SECURITY: Prevent Application-Layer DoS by enforcing a maximum array length for aggiunte
+      if (Array.isArray(voce.aggiunte) && voce.aggiunte.length > 20) {
+        return res.status(400).json({ error: 'Troppe aggiunte inserite in una voce. Il limite massimo è 20.' });
+      }
 
       // Recupera i prezzi delle aggiunte dal DB
       const aggiunteSelezionate = [];
@@ -212,6 +222,10 @@ router.put('/:id', async (req, res) => {
     const { id } = req.params;
     const { nomeCliente, telefonoCliente, orarioConsegna, noteGenerali, voci, tipoRitiro, indirizzoConsegna, noteCitofono } = req.body;
 
+    // 🛡️ SECURITY: Prevent Application-Layer DoS by enforcing a maximum array length
+    if (Array.isArray(voci) && voci.length > 50) {
+      return res.status(400).json({ error: 'Troppe voci ordine inserite. Il limite massimo è 50.' });
+    }
 
     let totaleOrdine = 0;
     const vociCreate = [];
@@ -228,6 +242,11 @@ router.put('/:id', async (req, res) => {
       let prezzoTotaleVoce = pizzaDb.prezzoBase;
       const nomePizzaSnapshot = pizzaDb.nome;
       const prezzoBaseSnapshot = pizzaDb.prezzoBase;
+
+      // 🛡️ SECURITY: Prevent Application-Layer DoS by enforcing a maximum array length for aggiunte
+      if (Array.isArray(voce.aggiunte) && voce.aggiunte.length > 20) {
+        return res.status(400).json({ error: 'Troppe aggiunte inserite in una voce. Il limite massimo è 20.' });
+      }
 
       const aggiunteSelezionate = [];
       for (const agg of (voce.aggiunte || [])) {
