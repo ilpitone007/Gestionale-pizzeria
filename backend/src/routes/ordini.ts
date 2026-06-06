@@ -56,6 +56,11 @@ router.post('/', async (req, res) => {
       const prezzoBaseSnapshot = pizzaDb.prezzoBase;
 
       // Recupera i prezzi delle aggiunte dal DB
+      // Security check: Limit array length to prevent DoS via unbounded db queries
+      if (voce.aggiunte && voce.aggiunte.length > 10) {
+        return res.status(400).json({ error: "Numero massimo di aggiunte (10) superato per singola voce" });
+      }
+
       const aggiunteSelezionate = [];
       for (const agg of (voce.aggiunte || [])) {
         const aggiuntaDb = await prisma.aggiunta.findUnique({ where: { id: agg.id } });
@@ -243,6 +248,11 @@ router.put('/:id', async (req, res) => {
       let prezzoTotaleVoce = pizzaDb.prezzoBase;
       const nomePizzaSnapshot = pizzaDb.nome;
       const prezzoBaseSnapshot = pizzaDb.prezzoBase;
+
+      // Security check: Limit array length to prevent DoS via unbounded db queries
+      if (voce.aggiunte && voce.aggiunte.length > 10) {
+        return res.status(400).json({ error: "Numero massimo di aggiunte (10) superato per singola voce" });
+      }
 
       const aggiunteSelezionate = [];
       for (const agg of (voce.aggiunte || [])) {
