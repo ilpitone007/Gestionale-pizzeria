@@ -185,8 +185,9 @@ export default function NuovoOrdine() {
         {/* Customer Details */}
         <div className="p-4 border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700-b dark:border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700-gray-700 space-y-3 bg-white dark:bg-gray-800 dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors">
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 mb-1">Nome Cliente *</label>
+            <label htmlFor="nomeCliente" className="block text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 mb-1">Nome Cliente *</label>
             <input
+              id="nomeCliente"
               type="text"
               className="w-full border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"
               value={nomeCliente}
@@ -196,8 +197,9 @@ export default function NuovoOrdine() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 mb-1">Telefono</label>
+              <label htmlFor="telefonoCliente" className="block text-xs font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 mb-1">Telefono</label>
               <input
+                id="telefonoCliente"
                 type="text"
                 className="w-full border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"
                 value={telefonoCliente}
@@ -296,7 +298,9 @@ export default function NuovoOrdine() {
         {/* Total & Submit */}
         <div className="p-4 border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700-t dark:border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700-gray-700 bg-white dark:bg-gray-800 dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors">
           <div className="mb-2">
+            <label htmlFor="noteGenerali" className="sr-only">Note generali</label>
             <input
+              id="noteGenerali"
               type="text"
               placeholder="Note generali (es. allergie)"
               className="w-full border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"
@@ -336,7 +340,7 @@ export default function NuovoOrdine() {
           <div className="bg-white dark:bg-gray-800 dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors dark:bg-gray-800 transition-colors rounded-xl shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh]">
             <div className="p-4 border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700-b dark:border dark:border-gray-700 dark:border-gray-700 dark:border-gray-700 dark:border-gray-700-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900 dark:bg-gray-700 dark:bg-gray-700/50 dark:bg-gray-700/50 rounded-t-xl">
               <h3 className="text-xl font-bold">Personalizza {pizzaToCustomize.nome}</h3>
-              <button onClick={() => setPizzaToCustomize(null)} className="text-gray-500 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 dark:text-gray-300">✕</button>
+              <button aria-label="Chiudi" onClick={() => setPizzaToCustomize(null)} className="text-gray-500 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-400 dark:text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300 dark:text-gray-300">✕</button>
             </div>
 
             <div className="p-4 overflow-auto flex-1">
