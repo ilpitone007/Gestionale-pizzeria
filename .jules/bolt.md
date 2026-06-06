@@ -6,3 +6,6 @@
 1. When optimizing, focus on resolving actual bottlenecks. Replacing simple sequential sequential fetching with `Promise.all` as done in `MenuAdmin.tsx` provides a clear and measurable load time improvement by avoiding a network waterfall.
 2. Avoid micro-optimizations that don't provide a measurable impact, especially if they add complexity or risk breaking existing code. Specifically, avoid memoizing cheap computations (like summing a small array) as the overhead of `useMemo` can be higher than the computation itself.
 **Action:** Prioritize network and I/O optimizations over micro-optimizing fast, synchronous calculations unless profiling explicitly identifies them as bottlenecks. Ensure any optimization preserves existing functionality exactly.
+## 2026-06-05 - Fix N+1 queries in Order Creation
+**Learning:** Resolving N+1 query bottlenecks in sequential entity processing (like validating order items) can be achieved by extracting all unique identifiers (using `Set<number>`), pre-fetching them via `Promise.all` and Prisma's `in` operator, and storing the results in a `Map` for O(1) lookup during the iteration.
+**Action:** When iterating over arrays and performing database queries inside a loop, pre-fetch required data outside the loop and map it by ID.
