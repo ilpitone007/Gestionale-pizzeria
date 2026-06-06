@@ -9,6 +9,14 @@ router.post('/', async (req, res) => {
   try {
     const { nomeCliente, telefonoCliente, orarioConsegna, noteGenerali, voci, tipoRitiro, indirizzoConsegna, noteCitofono } = req.body;
 
+    // Prevenzione DoS (Denial of Service) a livello applicativo
+    if (voci && voci.length > 50) {
+      return res.status(400).json({ error: 'Numero massimo di voci (50) superato' });
+    }
+    if (voci && voci.some((v: any) => v.aggiunte && v.aggiunte.length > 20)) {
+      return res.status(400).json({ error: 'Numero massimo di aggiunte per voce (20) superato' });
+    }
+
     // 1. Get current max order number for today
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
@@ -212,6 +220,13 @@ router.put('/:id', async (req, res) => {
     const { id } = req.params;
     const { nomeCliente, telefonoCliente, orarioConsegna, noteGenerali, voci, tipoRitiro, indirizzoConsegna, noteCitofono } = req.body;
 
+    // Prevenzione DoS (Denial of Service) a livello applicativo
+    if (voci && voci.length > 50) {
+      return res.status(400).json({ error: 'Numero massimo di voci (50) superato' });
+    }
+    if (voci && voci.some((v: any) => v.aggiunte && v.aggiunte.length > 20)) {
+      return res.status(400).json({ error: 'Numero massimo di aggiunte per voce (20) superato' });
+    }
 
     let totaleOrdine = 0;
     const vociCreate = [];
