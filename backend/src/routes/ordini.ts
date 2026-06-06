@@ -30,6 +30,21 @@ router.post('/', async (req, res) => {
     const nextNumeroOrdine = (result._max.numeroOrdine || 0) + 1;
 
 
+    // 2. Pre-fetch all necessary entities to avoid N+1 queries
+    const pizzaIds = Array.from(new Set<number>(voci.map((v: any) => v.pizzaId)));
+    const aggiuntaIds = Array.from(new Set<number>(voci.flatMap((v: any) => (v.aggiunte || []).map((a: any) => a.id))));
+    const impastoIds = Array.from(new Set<number>(voci.filter((v: any) => v.impasto && v.impasto.id).map((v: any) => v.impasto.id)));
+
+    const [pizzeDb, aggiunteDb, impastiDb] = await Promise.all([
+      prisma.pizza.findMany({ where: { id: { in: pizzaIds } } }),
+      prisma.aggiunta.findMany({ where: { id: { in: aggiuntaIds } } }),
+      prisma.impasto.findMany({ where: { id: { in: impastoIds } } })
+    ]);
+
+    const pizzeMap = new Map(pizzeDb.map(p => [p.id, p]));
+    const aggiunteMap = new Map(aggiunteDb.map(a => [a.id, a]));
+    const impastiMap = new Map(impastiDb.map(i => [i.id, i]));
+
     // Prepare voci
     let totaleOrdine = 0;
     const vociCreate = [];
@@ -37,8 +52,8 @@ router.post('/', async (req, res) => {
     for (let index = 0; index < voci.length; index++) {
       const voce = voci[index];
 
-      // Recupera il prezzo aggiornato della pizza dal DB
-      const pizzaDb = await prisma.pizza.findUnique({ where: { id: voce.pizzaId } });
+      // Recupera il prezzo aggiornato della pizza dal Map
+      const pizzaDb = pizzeMap.get(voce.pizzaId);
       if (!pizzaDb) {
         return res.status(400).json({ error: `Pizza con id ${voce.pizzaId} non trovata` });
       }
@@ -47,10 +62,10 @@ router.post('/', async (req, res) => {
       const nomePizzaSnapshot = pizzaDb.nome;
       const prezzoBaseSnapshot = pizzaDb.prezzoBase;
 
-      // Recupera i prezzi delle aggiunte dal DB
+      // Recupera i prezzi delle aggiunte dal Map
       const aggiunteSelezionate = [];
       for (const agg of (voce.aggiunte || [])) {
-        const aggiuntaDb = await prisma.aggiunta.findUnique({ where: { id: agg.id } });
+        const aggiuntaDb = aggiunteMap.get(agg.id);
         if (aggiuntaDb) {
           prezzoTotaleVoce += aggiuntaDb.prezzo;
           aggiunteSelezionate.push({
@@ -61,13 +76,13 @@ router.post('/', async (req, res) => {
         }
       }
 
-      // Recupera il prezzo dell'impasto dal DB
+      // Recupera il prezzo dell'impasto dal Map
       let impastoId = null;
       let nomeImpastoSnapshot = null;
       let prezzoImpastoSnapshot = null;
 
       if (voce.impasto && voce.impasto.id) {
-        const impastoDb = await prisma.impasto.findUnique({ where: { id: voce.impasto.id } });
+        const impastoDb = impastiMap.get(voce.impasto.id);
         if (impastoDb) {
           impastoId = impastoDb.id;
           nomeImpastoSnapshot = impastoDb.nome;
@@ -213,14 +228,29 @@ router.put('/:id', async (req, res) => {
     const { nomeCliente, telefonoCliente, orarioConsegna, noteGenerali, voci, tipoRitiro, indirizzoConsegna, noteCitofono } = req.body;
 
 
+    // 1. Pre-fetch all necessary entities to avoid N+1 queries
+    const pizzaIds = Array.from(new Set<number>(voci.map((v: any) => v.pizzaId)));
+    const aggiuntaIds = Array.from(new Set<number>(voci.flatMap((v: any) => (v.aggiunte || []).map((a: any) => a.id))));
+    const impastoIds = Array.from(new Set<number>(voci.filter((v: any) => v.impasto && v.impasto.id).map((v: any) => v.impasto.id)));
+
+    const [pizzeDb, aggiunteDb, impastiDb] = await Promise.all([
+      prisma.pizza.findMany({ where: { id: { in: pizzaIds } } }),
+      prisma.aggiunta.findMany({ where: { id: { in: aggiuntaIds } } }),
+      prisma.impasto.findMany({ where: { id: { in: impastoIds } } })
+    ]);
+
+    const pizzeMap = new Map(pizzeDb.map(p => [p.id, p]));
+    const aggiunteMap = new Map(aggiunteDb.map(a => [a.id, a]));
+    const impastiMap = new Map(impastiDb.map(i => [i.id, i]));
+
     let totaleOrdine = 0;
     const vociCreate = [];
 
-    // 1. Validate and fetch prices FIRST before deleting anything
+    // 2. Validate and map prices FIRST before deleting anything
     for (let index = 0; index < voci.length; index++) {
       const voce = voci[index];
 
-      const pizzaDb = await prisma.pizza.findUnique({ where: { id: voce.pizzaId } });
+      const pizzaDb = pizzeMap.get(voce.pizzaId);
       if (!pizzaDb) {
         return res.status(400).json({ error: `Pizza con id ${voce.pizzaId} non trovata` });
       }
@@ -231,7 +261,7 @@ router.put('/:id', async (req, res) => {
 
       const aggiunteSelezionate = [];
       for (const agg of (voce.aggiunte || [])) {
-        const aggiuntaDb = await prisma.aggiunta.findUnique({ where: { id: agg.id } });
+        const aggiuntaDb = aggiunteMap.get(agg.id);
         if (aggiuntaDb) {
           prezzoTotaleVoce += aggiuntaDb.prezzo;
           aggiunteSelezionate.push({
@@ -247,7 +277,7 @@ router.put('/:id', async (req, res) => {
       let prezzoImpastoSnapshot = null;
 
       if (voce.impasto && voce.impasto.id) {
-        const impastoDb = await prisma.impasto.findUnique({ where: { id: voce.impasto.id } });
+        const impastoDb = impastiMap.get(voce.impasto.id);
         if (impastoDb) {
           impastoId = impastoDb.id;
           nomeImpastoSnapshot = impastoDb.nome;
